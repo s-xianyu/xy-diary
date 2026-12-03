@@ -124,7 +124,7 @@
       <s-car :border="true">
         <view class="header">
           <view class="header-title">每日一言</view>
-          <view class="header-setting" @click="throttle(getHitokoto, 2000, true)">
+          <view class="header-setting" @click="throttleGetHitokoto">
             <text>换一句</text>
           </view>
         </view>
@@ -239,6 +239,8 @@ const getHitokoto = () => {
       pageLoading.value = false;
     });
 };
+// 节流函数只创建一次，避免每次渲染都在模板里 new 一个
+const throttleGetHitokoto = throttle(getHitokoto, 2000, true);
 </script>
 <style lang="scss" scoped>
 .home {

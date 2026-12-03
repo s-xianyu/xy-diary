@@ -55,6 +55,7 @@ const prizesList = computed(() => {
   rotateAngle.value = null; // 重置
   const list = props.prizesList;
   const num = list.length;
+  if (!num) return [];
   // 计算单个奖项所占的角度
   const average = CIRCLE_ANGLE / num; //60
   const half = average / 2; //30
@@ -62,30 +63,31 @@ const prizesList = computed(() => {
   const heightBig = num <= 3 ? "100" : "50";
   const topBig = num == 3 ? "-50" : "0";
   const skewMain = num <= 2 ? 0 : (-(num - 4) * 90) / num;
-  // 循环计算给每个奖项添加style属性
-  list.forEach((item, i) => {
+  // 循环计算给每个奖项添加style属性（不直接修改 props，返回新的对象）
+  return list.map((item, i) => {
     // 每个奖项旋转的位置为 当前 i * 平均值 + 平均值 / 2
     const angle = -(i * average + half);
     const bigAge = num > 2 ? (i * 360) / num : "0";
-    // 增加 style 这个是给每一个奖项增加的样式
-    item.prize = {
-      transform: `rotate(${-angle}deg)`,
-      width: `${(100 / num) * 2}%`,
-      marginLeft: `-${100 / num}%`,
-      fontSize: `${BIGSIZE - num}px`
-    };
-    item.whelm = {
-      transform: `rotate(${bigAge}deg) skewY(${skewMain}deg)`,
-      right: `${rightBig * i}%`,
-      height: `${heightBig}%`,
-      top: `${topBig}%`,
-      width: `${num == 1 ? 100 : 50}%`,
-      background: item.color
-    };
     // 记录每个奖项的角度范围
     angleList.value.push(angle);
+    return {
+      ...item,
+      prize: {
+        transform: `rotate(${-angle}deg)`,
+        width: `${(100 / num) * 2}%`,
+        marginLeft: `-${100 / num}%`,
+        fontSize: `${BIGSIZE - num}px`
+      },
+      whelm: {
+        transform: `rotate(${bigAge}deg) skewY(${skewMain}deg)`,
+        right: `${rightBig * i}%`,
+        height: `${heightBig}%`,
+        top: `${topBig}%`,
+        width: `${num == 1 ? 100 : 50}%`,
+        background: item.color
+      }
+    };
   });
-  return list;
 });
 const prizeRoll = () => {
   if (isRotating.value) return false;

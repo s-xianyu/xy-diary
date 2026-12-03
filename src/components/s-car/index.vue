@@ -1,6 +1,6 @@
 <template>
   <view class="car">
-    <view :class="{ props }" class="car-box">
+    <view :class="{ border: props.border }" class="car-box">
       <slot />
     </view>
   </view>

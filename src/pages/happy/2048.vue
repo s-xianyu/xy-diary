@@ -74,12 +74,14 @@ const newGame = () => {
   setRandom();
 };
 const back = () => {
+  // #ifdef H5
   const pages = getCurrentPages();
   if (pages.length === 1) {
     window.history.back();
-  } else {
-    uni.navigateBack();
+    return;
   }
+  // #endif
+  uni.navigateBack();
 };
 const handletouchstart = event => {
   // console.log(event)

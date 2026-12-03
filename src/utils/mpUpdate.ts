@@ -1,9 +1,8 @@
 // 小程序更新检测
 export function mpUpdate() {
   const updateManager = uni.getUpdateManager();
-  updateManager.onCheckForUpdate(res => {
+  updateManager.onCheckForUpdate(() => {
     // 请求完新版本信息的回调
-    console.log(res.hasUpdate);
   });
   updateManager.onUpdateReady(() => {
     uni.showModal({

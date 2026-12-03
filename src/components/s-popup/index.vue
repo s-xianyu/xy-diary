@@ -1,14 +1,11 @@
 <template>
   <u-popup
     :close-on-click-overlay="props.maskCloseAble"
-    :custom-style="{
-      width: '80%'
-    }"
+    :custom-style="{ width: popupWidth }"
     :show="props.show"
     :z-index="props.zIndex"
     mode="center"
     round="30"
-    width="80%"
     @close="close"
   >
     <s-car>
@@ -43,6 +40,8 @@ const props = withDefaults(defineProps<Props>(), {
   zIndex: 10075
 });
 const emit = defineEmits(["update:show", "commit"]);
+// 数字按 px 处理，字符串（如 80%）原样使用
+const popupWidth = computed(() => (typeof props.width === "number" ? `${props.width}px` : props.width));
 const close = () => {
   emit("update:show", false);
 };

@@ -12,18 +12,22 @@ export const useDate = () => {
   });
   const setInter = ref();
   const getDate = () => {
+    // 先清掉可能存在的旧定时器，避免重复进入页面时叠加
+    clearInterval(setInter.value);
     setInter.value = setInterval(() => {
-      state.time = dayjs().format("YYYY-MM-DD HH:mm:ss");
-      state.Y = dayjs().format("YYYY");
-      state.M = dayjs().format("MM");
-      state.D = dayjs().format("DD");
-      state.hh = dayjs().format("HH");
-      state.mm = dayjs().format("mm");
-      state.ss = dayjs().format("ss");
+      const now = dayjs();
+      state.time = now.format("YYYY-MM-DD HH:mm:ss");
+      state.Y = now.format("YYYY");
+      state.M = now.format("MM");
+      state.D = now.format("DD");
+      state.hh = now.format("HH");
+      state.mm = now.format("mm");
+      state.ss = now.format("ss");
     }, 1000);
   };
   onShow(() => getDate());
   onHide(() => clearInterval(setInter.value));
+  onUnload(() => clearInterval(setInter.value));
   return {
     ...toRefs(state)
   };

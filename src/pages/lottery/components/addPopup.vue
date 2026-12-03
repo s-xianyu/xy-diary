@@ -70,8 +70,10 @@ const filterIndex = (name: string) => {
 };
 // 添加表单
 const addForm = () => {
-  const index = Object.keys(form.value).length;
-  form.value[`${index}_name`] = "";
+  // 取现有最大序号 + 1，避免删除中间项后用数量当序号覆盖已有输入框
+  const keys = Object.keys(form.value);
+  const nextIndex = keys.length ? Math.max(...keys.map(k => parseInt(k, 10) || 0)) + 1 : 0;
+  form.value[`${nextIndex}_name`] = "";
   nextTick(() => {
     scrollTop.value += 500;
   });
