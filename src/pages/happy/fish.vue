@@ -8,7 +8,7 @@
       <div class="box-tip">
         <view v-for="item in tipsList" :key="item.index" class="box-tip-item">{{ item.label }}</view>
       </div>
-      <div :class="{ active: fishActive }" class="box-fish" @click="changFish">
+      <div :class="knockClass" class="box-fish" @click="changFish">
         <image src="https://s21.ax1x.com/2024/08/19/pAPJhXd.png" style="width: 380rpx; height: 300rpx"></image>
         <!--        <svg class="woodenFish" width="157pt" height="126pt" viewBox="0 0 247 197" version="1.1" xmlns="http://www.w3.org/2000/svg" style="transform: scale(1);">-->
         <!--          <g id="#eeeeeeff">-->
@@ -41,8 +41,19 @@ const tipsList = ref<Tips[]>([]);
 const isImmerse = ref(false);
 const isAuto = ref(false);
 const interval = ref();
-const fishActive = ref(false);
+// 0 未敲击，1/2 交替使用两个动画名，保证连续点击时动画每次都能重新播放
+const knockStep = ref(0);
+const knockClass = computed(() => {
+  if (knockStep.value === 1) return "knock-a";
+  if (knockStep.value === 2) return "knock-b";
+  return "";
+});
 const visible = ref(false);
+// 页面可见状态：防止页面隐藏/销毁后延迟的定时器仍去播放音频
+let pageVisible = false;
+let pageDestroyed = false;
+// BGM 延迟播放定时器
+let bgmTimer: ReturnType<typeof setTimeout> | null = null;
 const tabList = [
   {
     type: "功德",
@@ -55,21 +66,43 @@ const tabList = [
 ];
 onShareAppMessage(() => ({ title: "功德+1" }));
 onShow(() => {
-  setTimeout(() => {
+  pageVisible = true;
+  pageDestroyed = false;
+  // 先清掉上一次的延迟播放，避免多个定时器叠加
+  if (bgmTimer) {
+    clearTimeout(bgmTimer);
+  }
+  bgmTimer = setTimeout(() => {
+    bgmTimer = null;
     bgmPlay();
   }, 1000);
   toggleAuto(isAuto.value);
 });
 onHide(() => {
+  pageVisible = false;
+  if (bgmTimer) {
+    clearTimeout(bgmTimer);
+    bgmTimer = null;
+  }
   bgm.pause();
   clearInterval(interval.value);
 });
 onUnload(() => {
+  pageDestroyed = true;
+  pageVisible = false;
+  if (bgmTimer) {
+    clearTimeout(bgmTimer);
+    bgmTimer = null;
+  }
   clearInterval(interval.value);
+  // 先停止再销毁，避免部分机型销毁时仍在播放
+  bgm.stop();
   bgm.destroy();
+  audio.stop();
   audio.destroy();
 });
 const bgmPlay = () => {
+  if (pageDestroyed || !pageVisible || isImmerse.value) return;
   if (!bgm.src) {
     bgm.sessionCategory = "ambient";
     bgm.loop = true;
@@ -96,24 +129,28 @@ const toggleImmerse = (flag: boolean) => {
 };
 const toggleAuto = (flag: boolean) => {
   isAuto.value = flag;
+  // 先清掉已有定时器，避免重复开启时叠加多个 interval
+  clearInterval(interval.value);
+  interval.value = undefined;
   if (flag) {
     interval.value = setInterval(() => {
       changFish();
     }, 2000);
-  } else {
-    clearInterval(interval.value);
   }
+};
+const playKnock = () => {
+  // 交替切换动画名，连点时每次都能重新触发缩放效果
+  knockStep.value = knockStep.value === 1 ? 2 : 1;
 };
 const changFish = () => {
   const count = (fishInfo.count ?? 0) + 1;
-  fishActive.value = true;
+  playKnock();
   tipsList.value.push({
     label: tabList[tabIndex.value].tips,
     index: count
   });
   fishInfo.count = count;
   setTimeout(() => {
-    fishActive.value = false;
     if (tipsList.value.length > 5) {
       tipsList.value.shift();
     }
@@ -141,6 +178,28 @@ const changFish = () => {
   to {
     top: 0;
     opacity: 0;
+  }
+}
+@keyframes knock-a {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.93);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes knock-b {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.93);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 .fish {
@@ -198,9 +257,11 @@ const changFish = () => {
       height: 100%;
       @include flexCenter;
       flex-direction: column;
-      &.active {
-        transform: scale(0.95);
-        transition: all 0.1s cubic-bezier(0.5, 0.35, 0.15, 1.4);
+      &.knock-a {
+        animation: knock-a 0.16s ease-out;
+      }
+      &.knock-b {
+        animation: knock-b 0.16s ease-out;
       }
     }
   }
