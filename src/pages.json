@@ -42,7 +42,10 @@
     {
       "path": "pages/happy/fish",
       "style": {
-        "navigationBarTitleText": "敲木鱼"
+        "navigationBarTitleText": "敲木鱼",
+        "navigationBarBackgroundColor": "#000000",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#000000"
       }
     },
     {
